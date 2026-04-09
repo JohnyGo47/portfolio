@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIMA | CREATIVE DEV</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050505;
+            --acid: #b040ff;
+            --white: #e0e0e0;
+            --gray: #333333;
+            --dark-gray: #1a1a1a;
+            --font-head: 'Oswald', sans-serif;
+            --font-code: 'Space Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: var(--font-code);
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body.no-scroll {
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        /* --- UI LAYER --- */
+        #canvas-webgl {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+            /* Slightly transparent so text remains readable */
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--acid);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            border-radius: 2px;
+            transition: width 0.3s, height 0.3s, background 0.3s;
+        }
+
+        /* --- HEADER --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(2px);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+            color: var(--acid);
+        }
+
+        .menu-btn {
+            font-family: var(--font-code);
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--acid);
+            padding: 5px 15px;
+            text-transform: uppercase;
+            color: var(--acid);
+            background: transparent;
+            pointer-events: auto;
+            transition: 0.3s;
+        }
+
+        .menu-btn:hover {
+            background: var(--acid);
+            color: var(--bg);
+        }
+
+        /* --- FULLSCREEN MENU --- */
+        .overlay-menu {
+            position: fixed;
+            inset: 0;
+            /* top:0; left:0; right:0; bottom:0 */
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            z-index: 2000;
+            transform: translateY(-100%);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-image: linear-gradient(rgba(176, 64, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(176, 64, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            overflow: hidden;
+            /* prevent internal scroll */
+        }
+
+        .overlay-menu.open {
+            pointer-events: auto;
+            touch-action: none;
+            overscroll-behavior: contain;
+        }
+
+        .menu-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 1.5rem;
+            color: var(--acid);
+            cursor: pointer;
+            border: 1px solid var(--acid);
+            padding: 5px 15px;
+            transition: 0.3s;
+        }
+
+        .menu-close:hover {
+            background: var(--acid);
+            color: #000;
+        }
+
+        .menu-link {
+            font-family: var(--font-head);
+            font-size: 8vw;
+            line-height: 1;
+            color: var(--white);
+            text-transform: uppercase;
+            text-decoration: none;
+            margin: 10px 0;
+            display: block;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .menu-link:hover {
+            color: var(--acid);
+        }
+
+        .scramble-char {
+            color: var(--acid);
+        }
+
+
+        /* --- SECTIONS --- */
+        section {
+            padding: 0 5vw;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        /* HERO */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-family: var(--font-head);
+            font-size: 13vw;
+            line-height: 0.8;
+            text-transform: uppercase;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--white);
+        }
+
+        .hero h1 span {
+            color: var(--acid);
+            -webkit-text-stroke: 0;
+        }
+
+        .hero-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4vh;
+            font-size: 0.9rem;
+            color: var(--acid);
+            border-top: 1px solid var(--gray);
+            padding-top: 20px;
+        }
+
+        /* ABOUT */
+        .about {
+            padding: 15vh 5vw;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .about-text p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            color: #aaa;
+        }
+
+        .about-text strong {
+            color: var(--white);
+        }
+
+        .highlight {
+            color: var(--acid);
+        }
+
+        /* MARQUEE */
+        .marquee-wrap {
+            padding: 3vh 0;
+            background: var(--acid);
+            color: var(--bg);
+            transform: rotate(-1deg) scale(1.02);
+            margin: 0;
+            border-top: 5px solid var(--white);
+            border-bottom: 5px solid var(--white);
+        }
+
+        .marquee-inner {
+            display: flex;
+            gap: 2vw;
+            white-space: nowrap;
+        }
+
+        .marquee-item {
+            font-family: var(--font-head);
+            font-size: 4vw;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* NEW STACK STYLE (MENU LOOK) */
+        .stack-section {
+            padding: 15vh 5vw;
+        }
+
+        .stack-list {
+            list-style: none;
+            margin-top: 2rem;
+        }
+
+        .stack-item {
+            border-bottom: 1px solid var(--gray);
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            cursor: none;
+        }
+
+        .stack-title {
+            font-family: var(--font-head);
+            font-size: 6vw;
+            line-height: 0.9;
+            text-transform: uppercase;
+            color: var(--white);
+            transition: color 0.3s;
+        }
+
+        .stack-item:hover .stack-title {
+            color: var(--acid);
+        }
+
+        .stack-tags {
+            font-family: var(--font-code);
+            font-size: 1rem;
+            color: #666;
+            margin-top: 1rem;
+            display: flex;
+            gap: 20px;
+            opacity: 0.7;
+            transition: 0.3s;
+        }
+
+        .stack-item:hover .stack-tags {
+            color: var(--white);
+            opacity: 1;
+            transform: translateX(10px);
+        }
+
+        /* PROJECTS (CLIENTS) */
+        .projects {
+            padding: 10vh 5vw;
+            position: relative;
+        }
+
+        .project-card {
+            display: grid;
+            grid-template-columns: 0.5fr 3fr;
+            gap: 2rem;
+            padding: 4rem 0;
+            border-top: 1px solid var(--gray);
+            transition: background 0.3s;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .project-card:hover {
+            background: #111;
+        }
+
+        .p-num {
+            font-size: 1.2rem;
+            color: var(--acid);
+            font-family: var(--font-code);
+        }
+
+        .p-title {
+            font-family: var(--font-head);
+            font-size: 5vw;
+            line-height: 1;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .p-cat {
+            font-family: var(--font-code);
+            color: #666;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        /* Ensure textual elements sit above the floating image */
+        .p-title,
+        .p-num,
+        .p-cat {
+            position: relative;
+            z-index: 5;
+            pointer-events: auto;
+        }
+
+        .project-card.active .p-title {
+            color: var(--acid);
+            padding-left: 30px;
+        }
+
+        .project-card.active {
+            border-left: 4px solid var(--acid);
+        }
+
+        /* CARD IMAGE REVEAL */
+        .card-img-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 400px;
+            height: 500px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0;
+            will-change: transform;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 2px solid var(--acid);
+            filter: grayscale(100%) contrast(1.2);
+        }
+
+        /* PERSONAL LAB (The Playground) */
+        .lab-section {
+            padding: 15vh 5vw;
+            background: #0a0a0a;
+        }
+
+        .lab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .lab-item {
+            border: 1px solid var(--gray);
+            padding: 2rem;
+            background: #000;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .lab-item:hover {
+            border-color: var(--acid);
+            transform: translateY(-5px);
+        }
+
+        .lab-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 10px;
+        }
+
+        .lab-status {
+            color: var(--acid);
+            font-size: 0.8rem;
+        }
+
+        .lab-title {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--white);
+        }
+
+        .lab-desc {
+            color: #777;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        .lab-link {
+            color: var(--white);
+            text-decoration: underline;
+            text-decoration-color: var(--acid);
+            font-size: 0.9rem;
+        }
+
+        /* FOOTER */
+        .footer {
+            height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            flex-direction: column;
+        }
+
+        .footer h2 {
+            font-family: var(--font-head);
+            font-size: 9vw;
+            line-height: 0.9;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .footer h2:hover {
+            color: var(--acid);
+            -webkit-text-stroke: 1px var(--acid);
+        }
+
+        /* Footer socials: center and align icons/text consistently */
+        .socials {
+            margin-top: 24px;
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .socials a {
+            color: #b0b0b0;
+            text-decoration: none;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 10px;
+            border-radius: 6px;
+            line-height: 1;
+            transition: color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+        }
+
+        .socials a:hover {
+            color: var(--acid);
+            background: rgba(176, 64, 255, 0.03);
+            transform: translateY(-2px);
+        }
+
+        /* PRELOADER */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 40px;
+        }
+
+        .loading-bar {
+            width: 100%;
+            height: 5px;
+            background: #333;
+            margin-top: 20px;
+        }
+
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: var(--acid);
+        }
+
+        @media(max-width: 768px) {
+            .hero h1 {
+                font-size: 18vw;
+            }
+
+            .about {
+                grid-template-columns: 1fr;
+            }
+
+            .card-img-container {
+                width: 250px;
+                height: 320px;
+            }
+
+            .stack-tags {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body class="no-scroll">
+
+    <canvas id="canvas-webgl"></canvas>
+    <div class="cursor"></div>
+
+    <div class="preloader">
+        <div id="logs">> IDENTIFYING USER: TIMA<br>> ACCESS GRANTED.<br>> LOADING MODULES...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+        <h1 style="font-size: 4rem; font-family: var(--font-head); color: var(--white); margin-top: 10px;">LOADING...
+        </h1>
+    </div>
+
+    <header>
+        <div class="logo hover-trigger">TIMA.SYS</div>
+        <div class="menu-btn" id="open-menu">/// MENU</div>
+    </header>
+
+    <nav class="overlay-menu">
+        <div class="menu-close" id="close-menu">[ CLOSE ]</div>
+        <a href="#hero" class="menu-link" data-text="HOME">HOME</a>
+        <a href="#about" class="menu-link" data-text="PROFILE">PROFILE</a>
+        <a href="#stack" class="menu-link" data-text="SYSTEM">SYSTEM</a>
+        <a href="#projects" class="menu-link" data-text="SELECTED">SELECTED</a>
+        <a href="#footer" class="menu-link" data-text="LINK">LINK</a>
+    </nav>
+
+    <main>
+        <section class="hero" id="hero">
+            <h1 class="split">Code<br><span>Chaos</span><br>Control</h1>
+            <div class="hero-meta">
+                <span>// TIMA.DEV</span>
+                <span>FULL STACK CREATIVE</span>
+                <span>EST. 2025</span>
+            </div>
+        </section>
+
+        <section class="about" id="about">
+            <div>
+                <span class="sec-label" style="color: var(--acid);">// OPERATOR_BIO</span>
+                <h2 style="font-family: var(--font-head); font-size: 3rem; margin-top: 1rem; line-height: 1.1;">
+                    BRIDGING LOGIC <br>AND <span style="color:var(--acid)">ANARCHY</span>
+                </h2>
+            </div>
+            <div class="about-text">
+                <p>My name is <strong class="hover-trigger">TIMA</strong>. I am a digital architect specializing in
+                    building high-performance interactive interfaces. My code is not just functionality — it is
+                    a visual language.</p>
+                <p>I combine the power of <span class="highlight">JavaScript (ES6+)</span> and <span
+                        class="highlight">WebGL</span> to transform boring web pages into immersive digital
+                    spaces. I work at the intersection of design and engineering.</p>
+                <p
+                    style="font-family: var(--font-code); font-size: 0.9rem; border-left: 2px solid var(--acid); padding-left: 20px; margin-top: 30px;">
+                    > CURRENT STATUS: OPEN FOR COLLABORATION<br>
+                    > LOCATION: THE GRID
+                </p>
+            </div>
+        </section>
+
+        <div class="marquee-wrap">
+            <div class="marquee-inner">
+                <div class="marquee-item">/// CREATIVE DEV /// UI/UX /// ANIMATION /// THREE.JS ///&nbsp;</div>
+                <div class="marquee-item">/// CREATIVE DEV /// UI/UX /// ANIMATION /// THREE.JS ///&nbsp;</div>
+                <div class="marquee-item">/// CREATIVE DEV /// UI/UX /// ANIMATION /// THREE.JS ///&nbsp;</div>
+            </div>
+        </div>
+
+        <section class="stack-section" id="stack">
+            <span class="sec-label" style="color: var(--acid);">// SYSTEM_CONFIGURATION</span>
+            <div class="stack-list">
+
+                <div class="stack-item hover-trigger">
+                    <div class="stack-title" data-text="CORE_LANG">CORE_LANG</div>
+                    <div class="stack-tags">
+                        <span>JAVASCRIPT (ES6+)</span>
+                        <span>TYPESCRIPT</span>
+                        <span>NODE.JS</span>
+                    </div>
+                </div>
+
+                <div class="stack-item hover-trigger">
+                    <div class="stack-title" data-text="FRAMEWORK">FRAMEWORK</div>
+                    <div class="stack-tags">
+                        <span>REACT</span>
+                        <span>NEXT.JS 14</span>
+                        <span>VUE</span>
+                        <span>ASTRO</span>
+                    </div>
+                </div>
+
+                <div class="stack-item hover-trigger">
+                    <div class="stack-title" data-text="VISUALS_3D">VISUALS_3D</div>
+                    <div class="stack-tags">
+                        <span>THREE.JS</span>
+                        <span>OGL</span>
+                        <span>WEBGL SHADERS</span>
+                        <span>BLENDER</span>
+                    </div>
+                </div>
+
+                <div class="stack-item hover-trigger">
+                    <div class="stack-title" data-text="KINETICS">KINETICS</div>
+                    <div class="stack-tags">
+                        <span>GSAP</span>
+                        <span>FRAMER MOTION</span>
+                        <span>LENIS SCROLL</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="projects" id="projects">
+            <p style="color: var(--acid); margin-bottom: 5vh; padding-bottom: 20px;">// EXPERIENCES_&_WORKS</p>
+
+            <div class="project-card hover-trigger"
+                data-img="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1000">
+                <div class="p-num">CTO</div>
+                <div>
+                    <div class="p-title">SCIENCE<br>BATTLES</div>
+                    <div class="p-cat">CTO & ORGANIZING COMMITTEE // CENTRAL ASIA'S LARGEST SCIENCE BATTLE</div>
+                    <p style="color: #aaa; margin-top: 1.5rem; line-height: 1.6; font-size: 1.1rem; font-family: var(--font-code); max-width: 800px; position: relative; z-index: 5; pointer-events: auto;">
+                        Served as CTO and organizing committee member of the largest science battle in Central Asia (1,800+ participants), overseeing all technical infrastructure for the event.
+                    </p>
+                </div>
+            </div>
+
+            <div class="project-card hover-trigger"
+                data-img="https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=1000">
+                <div class="p-num">01</div>
+                <div>
+                    <div class="p-title">ALMATY<br>PHYSICS BATTLES</div>
+                    <div class="p-cat">REACT // <a href="https://aphb.bc-pf.org" style="color: var(--acid); text-decoration: underline;">aphb.bc-pf.org</a></div>
+                    <p style="color: #aaa; margin-top: 1.5rem; line-height: 1.6; font-size: 1.1rem; font-family: var(--font-code); max-width: 800px; position: relative; z-index: 5; pointer-events: auto;">
+                        Full website for Central Asia's largest physics competition — 1,800+ participants across 6 countries. Multilingual (EN/RU/KZ), registration system, results pages.
+                    </p>
+                </div>
+            </div>
+
+            <div class="project-card hover-trigger"
+                data-img="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000">
+                <div class="p-num">02</div>
+                <div>
+                    <div class="p-title">NChB</div>
+                    <div class="p-cat">REACT // <a href="https://nchb.bc-pf.org" style="color: var(--acid); text-decoration: underline;">nchb.bc-pf.org</a></div>
+                    <p style="color: #aaa; margin-top: 1.5rem; line-height: 1.6; font-size: 1.1rem; font-family: var(--font-code); max-width: 800px; position: relative; z-index: 5; pointer-events: auto;">
+                        Website for another regional science battle under the same foundation.
+                    </p>
+                </div>
+            </div>
+
+            <div class="project-card hover-trigger"
+                data-img="https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=1000">
+                <div class="p-num">03</div>
+                <div>
+                    <div class="p-title">NAZARBAYEV<br>INTELLECTUAL SCHOOLS</div>
+                    <div class="p-cat">WEB DEVELOPMENT // <a href="https://nis.edu.kz" style="color: var(--acid); text-decoration: underline;">nis.edu.kz</a></div>
+                    <p style="color: #aaa; margin-top: 1.5rem; line-height: 1.6; font-size: 1.1rem; font-family: var(--font-code); max-width: 800px; position: relative; z-index: 5; pointer-events: auto;">
+                        Built the full website for Kazakhstan's most prestigious state school network. Invited directly by the institution.
+                    </p>
+                </div>
+            </div>
+
+            <div class="project-card hover-trigger"
+                data-img="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?q=80&w=1000">
+                <div class="p-num">04</div>
+                <div>
+                    <div class="p-title">NAZARBAYEV<br>UNIVERSITY — QUANTUM</div>
+                    <div class="p-cat">REACT // IN PROGRESS — LAUNCHING SOON</div>
+                    <p style="color: #aaa; margin-top: 1.5rem; line-height: 1.6; font-size: 1.1rem; font-family: var(--font-code); max-width: 800px; position: relative; z-index: 5; pointer-events: auto;">
+                        Personally approached by a professor at Nazarbayev University to build the website for their Quantum research department. Currently in development.
+                    </p>
+                </div>
+            </div>
+
+            <div class="project-card hover-trigger"
+                data-img="https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?q=80&w=1000">
+                <div class="p-num">05</div>
+                <div>
+                    <div class="p-title">PORTFOLIO</div>
+                    <div class="p-cat">GITHUB // <a href="https://github.com/JohnyGo47" style="color: var(--acid); text-decoration: underline;">github.com/JohnyGo47</a></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section" id="lab">
+            <span class="sec-label" style="color: var(--acid);">// THE_LAB (PERSONAL_FILES)</span>
+            <div class="lab-grid">
+
+                <div class="lab-item hover-trigger">
+                    <div class="lab-head">
+                        <span>EXP_001</span>
+                        <span class="lab-status">● LIVE</span>
+                    </div>
+                    <h3 class="lab-title">GLSL Ripple</h3>
+                    <p class="lab-desc">An experiment with water shaders and mouse interactivity. Pure WebGL without
+                        libraries.</p>
+                    <a href="#" class="lab-link">VIEW EXPERIMENT -></a>
+                </div>
+
+                <div class="lab-item hover-trigger">
+                    <div class="lab-head">
+                        <span>EXP_002</span>
+                        <span class="lab-status">● LIVE</span>
+                    </div>
+                    <h3 class="lab-title">Particle Brain</h3>
+                    <p class="lab-desc">Neural activity simulation using 100k particles in Three.js.</p>
+                    <a href="#" class="lab-link">VIEW EXPERIMENT -></a>
+                </div>
+
+                <div class="lab-item hover-trigger">
+                    <div class="lab-head">
+                        <span>EXP_003</span>
+                        <span class="lab-status" style="color:#666">○ WIP</span>
+                    </div>
+                    <h3 class="lab-title">Audio Reac</h3>
+                    <p class="lab-desc">Audio-reactive visualizer built on Web Audio API and Canvas 2D.</p>
+                    <a href="#" class="lab-link">GITHUB REPO -></a>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="footer" id="footer">
+            <div>
+                <p style="color: var(--acid); margin-bottom: 20px;">// END_OF_LINE</p>
+                <h2 class="hover-trigger">Contact<br>Tima</h2>
+                <div class="socials">
+                    <a href="https://github.com/JohnyGo47">GITHUB</a>
+                    <a href="https://t.me/JohnyScript">TELEGRAM</a>
+                    <a href="https://www.linkedin.com/in/timur-kuandykov-4a4416386">LINKEDIN</a>
+                    <a href="mailto:tima.kuandykov@gmail.com">MAIL</a>
+                </div>
+                <p style="margin-top: 50px; color: #444; font-size: 0.8rem;">© 2025 TIMA.DEV | ALL RIGHTS RESERVED</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
+    <script src="https://unpkg.com/split-type"></script>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- 1. PRELOADER ---
+        const logs = document.getElementById('logs');
+        const logLines = ["> OPTIMIZING KERNEL...", "> LOADING SHADERS...", "> CONNECTING TO NEURAL NET...", "> ACCESS GRANTED."];
+        let lineIndex = 0;
+
+        const logInterval = setInterval(() => {
+            if (lineIndex < logLines.length) {
+                logs.innerHTML += logLines[lineIndex] + "<br>";
+                lineIndex++;
+            } else { clearInterval(logInterval); }
+        }, 300);
+
+        gsap.to('.loading-progress', {
+            width: '100%', duration: 2.0, ease: 'power2.inOut',
+            onComplete: () => {
+                gsap.to('.preloader', {
+                    y: '-100%', duration: 0.8, ease: 'power4.inOut', onComplete: () => {
+                        document.body.classList.remove('no-scroll');
+                        initSite();
+                    }
+                });
+            }
+        });
+
+        // --- 2. MATRIX TEXT EFFECT CLASS ---
+        class TextScramble {
+            constructor(el) {
+                this.el = el;
+                this.chars = 'TIMA_/>!@#$%&()[]{}';
+                this.update = this.update.bind(this);
+            }
+            setText(newText) {
+                const oldText = this.el.innerText;
+                const length = Math.max(oldText.length, newText.length);
+                const promise = new Promise((resolve) => this.resolve = resolve);
+                this.queue = [];
+                for (let i = 0; i < length; i++) {
+                    const from = oldText[i] || '';
+                    const to = newText[i] || '';
+                    const start = Math.floor(Math.random() * 40);
+                    const end = start + Math.floor(Math.random() * 40);
+                    this.queue.push({ from, to, start, end });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.frame = 0;
+                this.update();
+                return promise;
+            }
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0, n = this.queue.length; i < n; i++) {
+                    let { from, to, start, end, char } = this.queue[i];
+                    if (this.frame >= end) {
+                        complete++;
+                        output += to;
+                    } else if (this.frame >= start) {
+                        if (!char || Math.random() < 0.28) {
+                            char = this.randomChar();
+                            this.queue[i].char = char;
+                        }
+                        output += `<span class="scramble-char">${char}</span>`;
+                    } else {
+                        output += from;
+                    }
+                }
+                this.el.innerHTML = output;
+                if (complete === this.queue.length) {
+                    this.resolve();
+                } else {
+                    this.frameRequest = requestAnimationFrame(this.update);
+                    this.frame++;
+                }
+            }
+            randomChar() { return this.chars[Math.floor(Math.random() * this.chars.length)]; }
+        }
+
+        // Apply Scramble to Menu & New Stack Section
+        const scrambleElements = [...document.querySelectorAll('.menu-link'), ...document.querySelectorAll('.stack-title')];
+        const fx = new Map();
+
+        scrambleElements.forEach(el => {
+            fx.set(el, new TextScramble(el));
+            const enter = () => { fx.get(el).setText(el.dataset.text); };
+            const leave = () => { fx.get(el).setText(el.dataset.text); };
+            // support pointer events, touch and keyboard focus for accessibility
+            el.addEventListener('pointerenter', enter);
+            el.addEventListener('pointerleave', leave);
+            el.addEventListener('focus', enter);
+            el.addEventListener('blur', leave);
+            el.addEventListener('touchstart', enter, { passive: true });
+        });
+
+        // --- 3. MENU LOGIC ---
+        const openBtn = document.getElementById('open-menu');
+        const closeBtn = document.getElementById('close-menu');
+        const menuOverlay = document.querySelector('.overlay-menu');
+        const menuLinks = document.querySelectorAll('.menu-link');
+
+        openBtn.addEventListener('click', () => {
+            menuOverlay.classList.add('open');
+            gsap.to(menuOverlay, { y: '0%', duration: 0.6, ease: 'power4.inOut' });
+            gsap.fromTo(menuLinks, { y: 100, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, delay: 0.3 });
+        });
+        closeBtn.addEventListener('click', () => {
+            gsap.to(menuOverlay, { y: '-100%', duration: 0.6, ease: 'power4.inOut', onComplete: () => menuOverlay.classList.remove('open') });
+        });
+
+        menuLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const href = link.getAttribute('href');
+                gsap.to(menuOverlay, { y: '-100%', duration: 0.6, ease: 'power4.inOut', onComplete: () => menuOverlay.classList.remove('open') });
+                setTimeout(() => {
+                    const target = document.querySelector(href);
+                    if (target && typeof lenis !== 'undefined') lenis.scrollTo(target, { offset: 0, duration: 2.0 });
+                }, 300);
+            });
+        });
+
+        // --- 4. CURSOR & IMAGE REVEAL ---
+        const cursor = document.querySelector('.cursor');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1, ease: 'power2.out' });
+        });
+
+        document.querySelectorAll('.hover-trigger').forEach(el => {
+            el.addEventListener('mouseenter', () => gsap.to(cursor, { scale: 2.5, background: '#fff', duration: 0.3 }));
+            el.addEventListener('mouseleave', () => gsap.to(cursor, { scale: 1, background: 'var(--acid)', duration: 0.3 }));
+        });
+
+        // Image Reveal Logic
+        const projectItems = document.querySelectorAll('.project-card');
+        projectItems.forEach(item => {
+            const imgUrl = item.getAttribute('data-img');
+            let imgContainer = null;
+
+            function createImg() {
+                if (imgContainer) return;
+                imgContainer = document.createElement('div');
+                imgContainer.className = 'card-img-container';
+                const img = document.createElement('img');
+                img.src = imgUrl; img.className = 'card-img';
+                imgContainer.appendChild(img);
+                item.appendChild(imgContainer);
+            }
+            function removeImg() {
+                if (imgContainer) {
+                    const el = imgContainer;
+                    gsap.to(el, { opacity: 0, scale: 0.8, duration: 0.3, onComplete: () => { if (el.parentNode) el.parentNode.removeChild(el); } });
+                    imgContainer = null;
+                }
+            }
+
+            item.addEventListener('mouseenter', (e) => {
+                item.classList.add('active');
+                createImg();
+                const rect = item.getBoundingClientRect();
+                gsap.set(imgContainer, { x: e.clientX - rect.left - 200, y: e.clientY - rect.top - 250, opacity: 0, scale: 0.8, rotation: -5 });
+                gsap.to(imgContainer, { opacity: 1, scale: 1, duration: 0.4 });
+                gsap.to(cursor, { opacity: 0 });
+            });
+            item.addEventListener('mousemove', (e) => {
+                if (!imgContainer) return;
+                const rect = item.getBoundingClientRect();
+                const x = e.clientX - rect.left - 200;
+                const y = e.clientY - rect.top - 250;
+                gsap.to(imgContainer, { x: x, y: y, rotation: (x / 20), duration: 0.8, ease: 'power3.out' });
+            });
+            item.addEventListener('mouseleave', () => {
+                item.classList.remove('active');
+                removeImg();
+                gsap.to(cursor, { opacity: 1 });
+            });
+        });
+
+        // --- 5. ANIMATIONS ---
+        function initSite() {
+            const split = new SplitType('.split', { types: 'chars' });
+            gsap.from(split.chars, { opacity: 0, y: 100, rotateX: -90, stagger: 0.05, duration: 1, ease: 'back.out(1.7)', delay: 0.2 });
+            gsap.to('.marquee-inner', { xPercent: -50, repeat: -1, duration: 12, ease: 'linear' });
+
+            // Scroll Animations for sections
+            gsap.utils.toArray('.sec-label').forEach(label => {
+                gsap.from(label, {
+                    scrollTrigger: { trigger: label, start: "top 90%" },
+                    opacity: 0, x: -50, duration: 1
+                });
+            });
+        }
+
+        // --- 6. THREE.JS BG (RESTORED ORIGINAL VERSION) ---
+        const canvas = document.getElementById('canvas-webgl');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 100;
+        camera.position.y = 20;
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        const count = 5000;
+        const positions = new Float32Array(count * 3);
+        for (let i = 0; i < count * 3; i++) { positions[i] = (Math.random() - 0.5) * 400; }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const particlesMaterial = new THREE.PointsMaterial({ size: 0.6, color: 0xb040ff, transparent: true, opacity: 0.8 });
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        let time = 0;
+        function animate() {
+            time += 0.05;
+            const positions = particlesMesh.geometry.attributes.position.array;
+            for (let i = 0; i < count; i++) {
+                const x = positions[i * 3];
+                // Smooth wave motion
+                positions[i * 3 + 1] = Math.sin(time * 0.05 + x * 0.05) * 5 + (Math.sin(time * 0.1 + x * 0.1) * 2);
+            }
+            particlesMesh.geometry.attributes.position.needsUpdate = true;
+            particlesMesh.rotation.y = window.scrollY * 0.0002; // Rotation on scroll
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        animate();
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 7. LENIS SCROLL ---
+        const lenis = new Lenis({ duration: 1.5, smooth: true });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+    </script>
+</body>
+
+</html>
